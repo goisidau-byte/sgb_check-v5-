@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>생활기록부 점검기</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1d2433;--sub:#667085;--bd:#e1e6ef;--pri:#2f5bea;--pri2:#e8eefe;--e:#d92d20;--ebg:#fde8e6;--w:#b54708;--wbg:#fef0c7;--t:#175cd3;--tbg:#d1e4ff;--n:#667085;--nbg:#eceff4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2029;--tx:#e8ebf2;--sub:#98a2b3;--bd:#2c3341;--pri:#7c9cff;--pri2:#232b45;--e:#ff8b80;--ebg:#4a1f1b;--w:#fdb022;--wbg:#4a3512;--t:#84b5ff;--tbg:#1b3358;--n:#98a2b3;--nbg:#2a303c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2029;--tx:#e8ebf2;--sub:#98a2b3;--bd:#2c3341;--pri:#7c9cff;--pri2:#232b45;--e:#ff8b80;--ebg:#4a1f1b;--w:#fdb022;--wbg:#4a3512;--t:#84b5ff;--tbg:#1b3358;--n:#98a2b3;--nbg:#2a303c;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding:14px 32px;display:flex;align-items:center;gap:12px}
+header h1{font-size:19px;margin:0}header small{color:var(--sub)}header .sp{flex:1}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-weight:600}
+.btn.o{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+main{max-width:1320px;margin:0 auto;padding:28px 32px}
+#land{max-width:820px;margin:40px auto}
+#drop{border:2px dashed var(--bd);background:var(--card);border-radius:16px;padding:64px 24px;text-align:center;transition:.15s}
+#drop.on{border-color:var(--pri);background:var(--pri2)}
+#drop .ic{font-size:44px}#drop h2{margin:8px 0 4px;font-size:21px}#drop p{color:var(--sub);margin:4px 0 20px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.info div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;font-size:13.5px;color:var(--sub)}
+.info b{display:block;color:var(--tx);margin-bottom:4px;font-size:14.5px}
+#prog{display:none;margin-top:22px}.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pri);transition:.2s}
+#err{color:var(--e);margin-top:14px;display:none;font-weight:600}
+#res{display:none}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.sum div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 18px}.sum span{font-size:13px;color:var(--sub)}.sum b{display:block;font-size:28px;line-height:1.2}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--bd);margin-bottom:16px}
+.tab{background:none;border:0;padding:11px 18px;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab.a{color:var(--pri);border-color:var(--pri)}.tab em{font-style:normal;font-size:12px;background:var(--nbg);color:var(--n);border-radius:10px;padding:1px 8px;margin-left:6px}.tab em.has{background:var(--ebg);color:var(--e)}
+.tools{display:flex;gap:18px;align-items:center;margin-bottom:12px;font-size:14px}.tools label{cursor:pointer}
+.warn{background:var(--wbg);color:var(--w);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px;display:none}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+.pane{background:var(--card);border:1px solid var(--bd);border-radius:12px;height:calc(100vh - 330px);min-height:420px;overflow:auto}
+.pane h3{margin:0;padding:12px 18px;font-size:14px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--card);z-index:2}
+#txt{padding:16px 20px;white-space:pre-wrap;word-break:break-all;font-size:14.5px;line-height:1.9}
+mark{border-radius:4px;padding:1px 2px;color:inherit}
+mark.e{background:var(--ebg);border-bottom:2px solid var(--e)}mark.w{background:var(--wbg);border-bottom:2px solid var(--w)}mark.t{background:var(--tbg);border-bottom:2px wavy var(--t)}mark.n{background:var(--nbg);border-bottom:2px dotted var(--n)}
+mark.fl{outline:3px solid var(--pri)}
+.it{padding:12px 18px;border-bottom:1px solid var(--bd);cursor:pointer}.it:hover{background:var(--pri2)}
+.tg{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px}
+.tg.e{background:var(--ebg);color:var(--e)}.tg.w{background:var(--wbg);color:var(--w)}.tg.t{background:var(--tbg);color:var(--t)}.tg.n{background:var(--nbg);color:var(--n)}
+.it q{font-weight:700;quotes:"‘" "’"}.it p{margin:4px 0 0;font-size:13px;color:var(--sub)}.it .fx{color:var(--t);font-weight:600}
+.cx{margin-top:5px;font-size:12.5px;color:var(--sub);background:var(--nbg);border-radius:6px;padding:4px 8px;word-break:break-all}.cx b{color:var(--tx);background:var(--wbg)}
+.empty{padding:40px 20px;text-align:center;color:var(--sub)}
+.note{font-size:12.5px;color:var(--sub);margin-top:14px}
+
+.sum{grid-template-columns:repeat(5,1fr)}
+.navrow{display:flex;align-items:center;gap:10px;margin-bottom:16px}.navrow .sp{flex:1}
+#sw{display:none;align-items:center;gap:8px}
+select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);min-width:220px}
+.btn.s{padding:7px 12px}
+table.mx{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.mx th,.mx td{padding:11px 14px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}
+.mx th{background:var(--pri2);color:var(--pri);font-size:13px;white-space:nowrap}.mx td[data-s]{cursor:pointer}.mx td[data-s]:hover{background:var(--pri2)}
+.mx td.nm{font-weight:700}.chip{display:inline-block;font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin:1px 3px 1px 0}
+.chip.e{background:var(--ebg);color:var(--e)}.chip.w{background:var(--wbg);color:var(--w)}.chip.t{background:var(--tbg);color:var(--t)}.chip.f{background:#ffe14d;color:#5c4400}
+.ok{color:var(--sub)}
+mark.fg{background:#ffe14d;color:#3b2f00;border-bottom:2px solid #f59e0b;box-shadow:0 0 0 2px #f59e0b}
+mark.dn{opacity:.45;border-bottom-style:dotted}
+.hl{background:#b7f5c0;color:#0b3d17;border-radius:3px}
+.it.fg{background:rgba(255,225,77,.22);border-left:4px solid #f59e0b}.it.dn{opacity:.55}
+.sbs{margin-top:8px;display:flex;gap:6px}.sb{font-size:12px;border:1px solid var(--bd);background:var(--card);color:var(--sub);border-radius:6px;padding:3px 10px}
+.sb.on{background:#ffe14d;border-color:#f59e0b;color:#5c4400;font-weight:700}.sb.on.d{background:var(--tbg);border-color:var(--t);color:var(--t)}
+#hb{position:fixed;display:none;z-index:50;padding:6px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tools .sp{flex:1}.hint{font-size:12.5px;color:var(--sub)}
+</style></head><body>
+<button class="btn" id="hb">🖍 형광펜</button>
+<header><span style="font-size:24px">📋</span><h1>생활기록부 점검기</h1><small>2026 학교생활기록부 기재요령(고등학교) 기준</small><span class="sp"></span><button class="btn o" id="re" style="display:none">다른 파일 점검</button></header>
+<main>
+<section id="land">
+ <div id="drop"><div class="ic">📄</div><h2>점검할 생활기록부 PDF를 올려주세요</h2><p>파일을 끌어다 놓거나 아래 버튼으로 선택하세요 (텍스트가 포함된 PDF)</p>
+ <button class="btn" id="pick">PDF 파일 선택</button><input type="file" id="fi" accept="application/pdf" hidden></div>
+ <div id="prog"><div class="bar"><i id="pb"></i></div><p id="ps" style="color:var(--sub);font-size:13.5px"></p></div>
+ <div id="err"></div>
+ <div class="info"><div><b>① 기재 금지 표현</b>공인어학시험·대회·교외상·모의고사·논문·특허·자격증·대학명/기관명·부모 지위 암시 등 유의사항 위반 의심 표현</div><div><b>② 오탈자·표기 점검</b>흔한 맞춤법·띄어쓰기·외래어 표기 오류, 반복 어절, 괄호 짝, 자모 단독 사용 등</div></div>
+ <p class="note">모든 분석은 이 브라우저 안에서만 이루어지며 파일은 외부로 전송되지 않습니다. 규칙 기반 점검이므로 결과는 반드시 교사가 최종 확인하세요.</p>
+</section>
+<section id="res">
+ <div class="sum"><div><span>금지 표현(오류)</span><b id="s1" style="color:var(--e)">0</b></div><div><span>금지 표현(확인 필요)</span><b id="s2" style="color:var(--w)">0</b></div><div><span>오탈자·표기</span><b id="s3" style="color:var(--t)">0</b></div><div><span>수정 필요로 표시</span><b id="s4" style="color:#b7791f">0</b></div><div><span>점검 학생 수</span><b id="s5">0</b></div></div>
+ <div class="navrow"><button class="btn o" id="vm">📊 학생별 요약표</button><span id="sw"><button class="btn o s" id="pv">◀</button><select id="ss"></select><button class="btn o s" id="nx">▶</button></span><span class="sp"></span></div>
+ <div id="mxw"></div>
+ <div id="det">
+ <div class="tabs" id="tabs"></div>
+ <div class="warn" id="wn"></div>
+ <div class="tools"><label><input type="checkbox" id="fb" checked> 금지 표현</label><label><input type="checkbox" id="ft" checked> 오탈자</label><label><input type="checkbox" id="fw" checked> ‘확인 필요·참고’ 포함</label><label><input type="checkbox" id="fq"> ⚑ 수정 필요 표시만 보기</label><span class="sp"></span><span class="hint">원문을 드래그하면 🖍 형광펜 버튼이 나타납니다</span><button class="btn o s" id="cl">🧹 형광펜 지우기</button></div>
+ <div class="grid"><div class="pane"><h3>원문 (표시된 부분을 클릭하면 목록으로 이동)</h3><div id="txt"></div></div><div class="pane"><h3 id="lh">점검 결과</h3><div id="lst"></div></div></div>
+ </div>
+ <p class="note">※ 금지 표현은 ‘기재요령 유의사항(3~5번)’과 교과 세특 기재 제한 항목을 기준으로, 띄어쓰기를 무시하고 앞뒤 문맥(수식어·동반 어휘)을 함께 판단하여 단어가 포함되었다고 모두 표시하지 않고 기재 불가 사실로 보이는 경우만 표시합니다. 문맥상 허용되는 경우(교육관련기관명 등)도 표시될 수 있으며, 오탈자 점검은 사전 기반 간이 검사이므로 정식 맞춤법 검사기와 병행하세요. 학생은 PDF의 ‘성명’ 항목으로 구분합니다. 수정 필요·확인 완료 표시와 형광펜은 이 화면에서만 유지되며 새로고침하면 사라집니다.</p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const TABS=[["auto","자율"],["club","동아리"],["career","진로"],["subj","교과별 세부능력 및 특기사항"],["beh","행동특성 및 종합의견"]];
+const J="(?![가-힣])";
+/* ===== 문맥 판단 도우미 ===== */
+const N=(c,re,n=14)=>re.test(c.pre.slice(-n)+" "+c.post.slice(0,n));
+const sp=w=>w.split("").join("\\s?");
+const LB="(?<![A-Za-z])",LA="(?![A-Za-z])";
+const E=why=>({sev:"e",why}),W=why=>({sev:"w",why});
+const GEN_ORG=/^(?:학교|교내|우리|학급|지역|지역사회|공공|해당|인근|주변|관련|각종|다양한|여러|전문|국립|시립|도립|사립|공립|민간|사설|청소년|학생|상담|진로|사회|종합|대형|동네|마을|아동|복지|다문화|보건|문화|평생교육|지역아동|직업체험|진로체험)$/;
+const EDU=/교육청|교육지원청|교육연수원|국사편찬|국제교육원|특수교육원|교원소청|학술원|발명교육|영재|Wee|위센터|교육과정평가원|교육개발원|교육연구/;
+const GEN_UNIV=/^(?:일반|종합|국립|사립|사이버|방송통신|해당|각|여러|다른|타|국내|해외|외국|지역|인근|교육|특성화|전문|산업|국공립|상위|명문|유명|희망|진학|목표|지방)$/;
+const GEN_HS=/^(?:일반|특성화|특수목적|자율형|자율형사립|자율형공립|사립|공립|국립|특목|마이스터|전국|우리|본|해당|다른|타|각|여러|일부|인문계|실업계|외국어|과학|예술|체육|국제|직업|산업수요맞춤형|전문|인문|대안|공동|연합|상업|공업|농업|수산|해양|정보|여자|남자|전문계|이전|졸업한|진학한|입학한)$/;
+const SURN=/^[김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예경봉사부]/;
+const NSTOP=/(?:이야기|전문|연구|담당|지도|객원|초빙|외부|특강|진로|직업|학급|학생|대표|우수|유명|현직|전직|명예|분야|관련|여러|다양|해당|각종|이후|이전|이번|이런|그런|어떤|우리|저명|젊은|한국|국내|해외|세계|성공|사회|과학|의료|법률|기업|기술|산업)/;
+const NEND=/(?:학과|학부|전공|대학|학교|학원|으로|에서|에게|에는|라는|하는|되는|있는|같은|위한|대한|통한|관한|따른|의한|는데|하여|이며|으며)$/;
+const JOB=/(의사|교수|변호사|판사|검사(?!를|가|는|결과|받)|사장|회장|임원|교장|교감|공무원|사업가|국회의원|장관|군인|경찰|간호사|약사|기자|건축가|세무사|회계사|CEO|대표이사|이사장|연구원|박사|목사|셰프|디자이너|교사|농부|어부|상인|자영업|회사원|직장인|의원)/;
+const BAN=[
+{cat:"공인어학시험",sp:1,sev:"e",why:"각종 공인어학시험 참여 사실·성적·수상은 어떠한 항목에도 기재 불가 (유의사항 3-가)",
+ re:new RegExp(LB+"(?:"+["TOEIC","TOEFL","TEPS","HSK","JPT","JLPT","DELF","DALF","TORFL","DELE","TESTDAF","DSH","DSD","IELTS","OPIc","TOSEL"].map(sp).join("|")+"|G-?TELP)"+LA+"|토익|토플(?!러)|텝스|오픽|토셀|아이엘츠|지텔프|한자\\s?능력\\s?검정|상공회의소\\s?한자|실용\\s?한자|한자\\s?급수|한자\\s?자격\\s?검정|YBM\\s?상무한검","gi")},
+{cat:"대회",sev:"e",re:/대회|올림피아드|공모전|콩쿠르|경연|해커톤/g,why:"",
+ judge:(m,c)=>{if(m[0]==="대회"&&/^의(?:실|장)/.test(c.post))return false;
+  return N(c,/수상|입상|시상|참가|참여|출전|우승|결과|성적/,16)?E("대회 참여·성적·수상 사실 — ‘수상경력’ 외 항목에는 기재 불가 (3-나)"):E("‘대회’ 용어는 수상경력 외 항목에 사용할 수 없습니다 (시상 계획이 있는 교내 행사의 준비·참가 사실도 기재 불가)")}},
+{cat:"대회 정황",sev:"w",re:/예선|본선|결선|출전/g,why:"",
+ judge:(m,c)=>N(c,/대회|경기|참가|진출|결과|성적/,12)?W("대회 참가 정황으로 보입니다. 대회 참여 사실이면 기재 불가 (3-나)"):false},
+{cat:"교외상·표창",sev:"e",re:/교외상|표창장|감사장|공로상|감사패|공로패/g,why:"교외 기관·단체에서 받은 상(표창장·감사장·공로상 등)은 기재 불가 (3-다)"},
+{cat:"수상 언급",sev:"e",re:/수상|입상|시상|상장|최우수상|우수상|금상|은상|동상|장려상|참가상|특별상|준우승|우승/g,why:"",
+ judge:(m,c)=>{const w=m[0],A=/수상|받|획득|대회|입상|차지|시상|영예|경진|공모|교내|교외|전국|표창/;
+  if(w==="수상"){if(/^(?:한|하|쩍|스키|안전|레저|태양광|가옥|시장|버스|택시|교통|도시|생활)/.test(c.post))return false;
+   return N(c,/받|획득|영예|표창|차지|대회|교내|교외|전국|시도|[1-3]위/,12)?E("수상 실적은 ‘수상경력’ 항목에만 입력 가능합니다"):W("‘수상’이 쓰였습니다. 수상 실적 언급인지 확인하세요")}
+  if(w==="상장"){if(/^(?:기업|회사|사|주|주식|폐지|되|하|법인|종목|지수|예비|심사)/.test(c.post)||/코스닥|코스피|거래소|주식/.test(c.pre.slice(-10)+c.post.slice(0,10)))return false;return E("상장(賞狀) 관련 내용은 ‘수상경력’ 외 항목에 기재 불가")}
+  if(/^(?:금상|은상|동상|장려상|우수상|최우수상|특별상|참가상)$/.test(w)){if(/^(?:첨화|품|구|명)/.test(c.post)||!N(c,A,14))return false;return E("교내·외 상 수상 사실은 ‘수상경력’ 외 항목에 기재 불가")}
+  if(w==="입상")return E("입상 사실은 ‘수상경력’ 외 항목에 기재 불가");
+  if(w==="시상")return N(c,/대회|교내|표창|상품|상장|수상|결과|우수/,12)?E("시상 관련 내용은 ‘수상경력’ 외 항목에 기재 불가"):W("‘시상’이 쓰였습니다. 수상 관련 내용인지 확인하세요");
+  return N(c,/대회|경기|리그|결승|토너먼트|교내|교외|전국/,14)?E("대회 우승 사실은 ‘수상경력’ 외 항목에 기재 불가"):W("‘우승’이 쓰였습니다. 대회 성적인지 확인하세요")}},
+{cat:"인증시험·자격",sp:1,sev:"e",why:"인증시험 참여·성적, 자격 취득 사실은 ‘자격증 취득상황’ 외 기재 불가 (3-라·파)",
+ re:new RegExp(LB+"(?:ITQ|GTQ|MOS|TOPCIT|ADsP|SQLD|OCJP|CCNA|PMP)"+LA+"|인증\\s?시험|인증\\s?취득|인증\\s?급수|공인\\s?인증|컴퓨터\\s?활용\\s?능력|컴활|한국사\\s?능력\\s?검정(?:\\s?시험)?|한능검|워드\\s?프로세서|정보처리(?:산업)?기사|[가-힣]{1,8}(?:기능사|산업기사)|(?:전기|전자|토목|건축|기계|화공|산업안전|조경|정보보안|빅데이터분석|정보통신)기사|자격\\s?취득|자격\\s?검정","g"),
+ judge:(m,c)=>/워드/.test(m[0])&&!N(c,/자격|급|합격|취득|시험|응시|검정|따/,12)?false:true},
+{cat:"자격증",sp:1,sev:"w",re:/자격\s?증/g,why:"",
+ judge:(m,c)=>N(c,/취득|획득|합격|따|땄|보유|소지|응시|준비|도전|발급/,14)?E("자격증 명칭·취득 사실은 ‘자격증 취득상황’ 외 어떠한 항목에도 기재 불가 (3-파)"):W("‘자격증’이 언급되었습니다. 특정 자격 취득 사실이면 기재 불가 (일반적 언급이면 가능)")},
+{cat:"모의고사·학력평가",sp:1,sev:"e",re:/모의고사|모의평가|학력평가|전국연합|백분위|표준점수|원점수|석차\s?등급|등급\s?컷/g,why:"",
+ judge:(m,c)=>{const w=m[0];
+  if(/^(?:모의고사|모의평가|학력평가|전국연합)$/.test(w))return N(c,/점수|성적|등급|원점수|백분위|석차|\d+\s?점|\d+\s?등급|%|향상|상승|올라|오르|받|결과|분석|목표/,18)?E("모의고사·학력평가 성적 관련 내용은 어떠한 항목에도 기재 불가 (3-마)"):W("모의고사·학력평가가 언급되었습니다. 성적 관련 내용이면 기재 불가 (3-마)");
+  if(/백분위|표준점수/.test(w)){if(/^수/.test(c.post)||N(c,/통계|분포|사분위|확률|자료|데이터|표본|중앙값|평균/,14))return false;return N(c,/모의|수능|학평|학력평가|성적|점수|등급|받|향상|상승/,14)?E("모의고사 성적 관련 내용 기재 불가 (3-마)"):false}
+  return N(c,/모의|수능|학평|학력평가/,16)?E("모의고사 성적 관련 내용 기재 불가 (3-마)"):false}},
+{cat:"논문·학회",sev:"e",re:/논문|학회|학술지|학술\s?대회|학술\s?발표|(?<![A-Za-z])(?:KCI|SCIE?|ISSN)(?![A-Za-z])|저널|투고|게재|등재/g,why:"",
+ judge:(m,c)=>{const w=m[0],AC=/논문|학회|학술|저널|KCI|SCI|연구|보고서/;
+  if(/KCI|SCI|ISSN/.test(w))return E("학술지 등재·투고 관련 내용 기재 불가 (3-바)");
+  if(/투고|게재|등재/.test(w))return N(c,AC,18)?E("논문의 학회지 투고·게재·등재 사실은 기재 불가 (3-바)"):false;
+  if(w==="저널")return N(c,/논문|게재|투고|등재|학술|SCI|KCI/,14)?E("학술지 게재·투고 사실 기재 불가 (3-바)"):false;
+  if(/학회|학술지|학술/.test(w))return N(c,/발표|투고|게재|참가|참석|등재|제출|발간|실렸|실림/,14)?E("학회 발표·학술지 투고 사실은 기재 불가 (3-바)"):W("‘"+w+"’가 쓰였습니다. 학회 발표·논문 투고 사실인지 확인하세요");
+  if(N(c,/읽|참고|탐독|분석|인용|조사|검색|살펴|찾아|리뷰|탐색|소개/,12))return false;
+  return N(c,/작성|투고|게재|발표|제출|쓰|집필|출판|등재/,12)?W("논문 작성·발표 언급입니다. 학회 발표·투고는 기재 불가이며 소논문 작성은 해당 과목 외 기재 불가 (3-바)"):false}},
+{cat:"도서 출간",sev:"w",re:/출간|출판|펴냄|발간|공저|저서|ISBN|자비\s?출판/g,why:"",
+ judge:(m,c)=>{const w=m[0],BK=/책|도서|시집|문집|에세이|소설|서적|e-?book|전자책|단행본|저서/,MY=/직접|스스로|자신의|본인|개인|친구들과|함께|공동|모아|엮어|집필|저자로/,RD=/읽|독서|탐독|서평|감상|저자|작가|발췌|소개|추천|신간|독후|비교|분석|인용|참고|명저|고전|출간된|출판된|발간된/;
+  if(w==="ISBN")return E("도서 출간 사실(ISBN)은 기재 불가 (3-사)");
+  if(w==="출판"&&/^사/.test(c.post))return false;
+  if(MY.test(c.pre.slice(-16)+c.post.slice(0,16))&&BK.test(c.pre.slice(-16)+c.post.slice(0,16)))return E("학생 본인의 도서 출간 사실로 보입니다 — 기재 불가 (3-사)");
+  if(RD.test(c.pre.slice(-14)+c.post.slice(0,14)))return false;
+  if(/저서|공저/.test(w))return W("저서·공저 언급입니다. 학생 본인의 도서 출간이면 기재 불가 (3-사)");
+  return BK.test(c.pre.slice(-14)+c.post.slice(0,14))?W("도서 출간 언급입니다. 학생 본인의 출간 사실인지 확인 (3-사)"):false}},
+{cat:"지식재산권",sev:"e",re:/특허청|특허|실용신안|상표|디자인\s?(?:등록|출원)|디자인권|지식재산권|지재권|출원/g,why:"",
+ judge:(m,c)=>{const w=m[0],V=/출원|등록|획득|취득|받|신청|보유|제출|심사|출원함|등재/;
+  if(w==="특허청")return W("구체적 기관명(특허청)은 교육관련기관이 아니면 기재 불가 (3-타)");
+  if(/^디자인\s?(?:등록|출원)/.test(w))return E("디자인 출원·등록 사실은 기재 불가 (3-아)");
+  if(w==="출원")return N(c,/특허|실용|상표|디자인|발명|지식재산/,12)?E("지식재산권 출원 사실은 기재 불가 (3-아)"):false;
+  return N(c,V,16)?E("지식재산권(특허·실용신안·상표·디자인) 출원·등록 사실은 기재 불가 (3-아)"):false}},
+{cat:"해외 활동",sev:"e",re:/어학연수|교환학생|해외\s?(?:봉사|연수|탐방|체험|교류|캠프|어학|유학|문화체험|인턴)/g,why:"",
+ judge:(m,c)=>N(c,/사례|뉴스|기사|영상|자료|통계|조사|탐구|발표|소개|읽|책/,14)?W("해외 활동 관련 언급이나 사례 조사·학습 내용일 수 있습니다. 본인의 해외 활동실적이면 기재 불가 (3-자)"):E("어학연수·해외 봉사 등 해외 활동실적은 기재 불가 (3-자)")},
+{cat:"해외 활동(확인)",sev:"w",re:/해외|국외/g,why:"",
+ judge:(m,c)=>N(c,/다녀|참가|참여|방문|파견|연수|체험|봉사|교류|캠프|여행|유학|견학|탐방/,12)?W("해외 활동실적으로 보입니다. 학생의 해외 활동이면 기재 불가 (3-자)"):false},
+{cat:"부모 직업·지위 암시",sev:"e",re:/외?할아버지|외?할머니|조부모|아버지|어머니|부모님?|부친|모친|아빠|엄마|삼촌|이모|고모|외삼촌|친인척|친척/g,why:"",
+ judge:(m,c)=>{const p=c.post.slice(0,24),jm=p.match(JOB);
+  if(/직업|직종|직위|직책|직장|사회적\s?지위|재력|경제력|연봉|소득|수입/.test(p))return E("가족의 직업·지위·경제력을 드러내는 표현입니다 (3-차)");
+  if(/(?:회사|기업|병원|법인|공장|가게|매장|식당|농장|업체|사무소|연구소)(?:에서|에)?\s?(?:근무|다니|운영|경영|일하|재직|종사|출근)|근무|재직|종사|경영하|운영하/.test(p))return E("가족의 직장·근무·운영 사실을 암시합니다 (3-차)");
+  if(jm){const k=p.indexOf(jm[0]),aft=p.slice(k+jm[0].length,k+jm[0].length+6);
+   return /^(?:이|인|으로|로|이신|이시|이셔|이라|였|께서|님|이며|이고|이어|입니다)/.test(aft)?E("가족의 직업(‘"+jm[0]+"’)을 암시합니다 (3-차)"):W("가족 언급 뒤에 직업어 ‘"+jm[0]+"’가 있습니다. 부모의 직업을 암시하는지 확인하세요 (3-차)")}
+  return false}},
+{cat:"장학",sp:1,sev:"e",re:/장학\s?생|장학\s?금|장학\s?재단|장학\s?혜택/g,why:"장학생·장학금 관련 내용 기재 불가 (3-카)"},
+{cat:"특정 대학명",sev:"e",re:/([가-힣A-Za-z]{2,10})대학교/g,why:"구체적인 특정 대학명 기재 불가 (3-타)",
+ judge:(m)=>GEN_UNIV.test(m[1])?false:true},
+{cat:"특정 대학명",sev:"e",why:"구체적인 특정 대학명 기재 불가 (3-타)",
+ re:new RegExp("(?<![가-힣])(?:서울|연세|고려|성균관|한양|중앙|경희|이화|서강|건국|동국|홍익|숙명|국민|숭실|세종|단국|아주|인하|부산|경북|전남|전북|충남|충북|강원|제주|한국외|한국교원|포항공)대(?![가-힣])|카이스트|포스텍|하버드|스탠퍼드|옥스퍼드|"+LB+"(?:KAIST|POSTECH|UNIST|DGIST|GIST|MIT|Harvard|Stanford|Oxford)"+LA,"g")},
+{cat:"상호명·브랜드",sev:"w",re:/㈜|\(주\)|주식회사|삼성|(?<![A-Za-z])(?:LG|SK|NASA|Google|Apple|Microsoft|Amazon|Naver|YouTube|ChatGPT)(?![A-Za-z])|엘지|현대자동차|현대모비스|네이버|카카오톡?|구글|애플|마이크로소프트|쿠팡|넷플릭스|테슬라|유튜브|인스타그램|페이스북|틱톡/gi,why:"",
+ judge:(m,c)=>{const w=m[0];if(/㈜|\(주\)|주식회사/.test(w))return E("회사 상호가 기재되었습니다 (3-타)");
+  if(/애플|Apple/i.test(w)&&N(c,/사과|과일|파이|주스|열매|나무|수확/,10))return false;
+  return N(c,/기업|회사|근무|견학|탐방|체험|특강|인턴|주최|후원|협약|MOU|산학|공동|연계|멘토링/,14)?E("‘"+w+"’ 기업·기관과의 활동으로 보입니다. 구체적 기관명·상호명은 기재 불가 (3-타)"):W("‘"+w+"’는 상호명(브랜드)입니다. 도구·매체 이름이라도 ‘온라인 협업 도구’처럼 일반 명칭으로 바꾸길 권장합니다 (3-타)")}},
+{cat:"기관명",sev:"w",why:"",
+ re:/([가-힣A-Za-z0-9]{2,12})(재단|협회|공단|진흥원|연구원|연구소|센터|공사|박물관|미술관|전시관|연합회|위원회|출판사|서점|은행|병원|방송국|신문사|극단|오케스트라|협동조합|복지관|도서관|수련원|수목원|체험관)/g,
+ judge:(m)=>GEN_ORG.test(m[1])||EDU.test(m[0])?false:W("‘"+m[0]+"’은 구체적 기관명일 수 있습니다. 교육관련기관(교육부·교육청 및 소속기관)이 아니면 기재 불가 (3-타)")},
+{cat:"강사명·인물명",sev:"w",why:"",
+ re:/(?<![가-힣])([가-힣]{2,4})\s?(강사|교수님?|박사님?|작가|셰프|연구원|변호사|의사|대표|기자|감독)(?=님|께서|께|에게|가|이|는|은|를|을|와|과|의|로|도|[\s.,)]|$)/g,
+ judge:(m,c)=>{const nm=m[1];if(!SURN.test(nm)||NSTOP.test(nm)||NEND.test(nm))return false;
+  return nm.length>=3&&N(c,/특강|강연|강의|멘토링|초청|프로그램|수업/,20)?E("외부 강사로 보이는 인물명(‘"+nm+" "+m[2]+"’)은 기재 불가 (3-타)"):W("인물명 뒤에 직함이 있습니다(‘"+nm+" "+m[2]+"’). 학생이 참여한 강의의 특정 강사명이면 기재 불가 (3-타)")}},
+{cat:"학교 식별",sev:"e",why:"재학(졸업예정) 고등학교를 알 수 있는 내용은 기재 불가 (유의사항 4)",
+ re:/([가-힣]{2,10})(고등학교|여자고등학교|남자고등학교|여고|외고|과학고|예술고|체육고|국제고|마이스터고|사대부고)(?![가-힣])|교가/g,
+ judge:(m)=>m[0]==="교가"?true:(GEN_HS.test(m[1])?false:true)},
+{cat:"방과후·온라인강좌",sev:"e",tab:"subj",why:"",re:/방과\s?후|K-?MOOC|MOOC|KOCW/gi,
+ judge:(m,c)=>{if(/MOOC|KOCW/i.test(m[0]))return E("교과 세부능력 및 특기사항에 K-MOOC 등은 기재 불가 (교과 세특 바-3)");
+  if(/^\s?(?:학교|수업|프로그램|강좌|과정|활동|교실|부서|반|특기|돌봄)/.test(c.post))return E("교과 세부능력 및 특기사항에 방과후학교 활동은 기재 불가 (교과 세특 바-4)");
+  if(/^\s?(?:에|에는|에도|에서|까지|면|마다|시간|무렵|내내|남아|때|뒤)/.test(c.post))return false;
+  return W("‘방과 후’가 쓰였습니다. 방과후학교 활동이면 교과 세특 기재 불가 (바-4)")}},
+{cat:"연구보고서·소논문",sev:"w",tab:"subj",re:/소논문|연구\s?보고서/g,why:"교과 세특: 소논문 작성 가능 과목 외 기재 불가, 가능 과목도 실적(제목·주제·인원·시간) 제외 (바-5)",
+ judge:(m,c)=>N(c,/읽|참고|인용/,10)?false:true},
+{cat:"사교육 유발",sev:"w",re:/학원|과외|사교육|선행\s?학습|인강|입시\s?컨설팅|족집게/g,why:"사교육 유발 요인에 해당하는지 확인하세요 (유의사항 3)",
+ judge:(m,c)=>(m[0]==="과외"&&/^활동/.test(c.post))||(m[0]==="학원"&&(/^(?:물|폭력)/.test(c.post)||/만화|판타지|로맨스/.test(c.pre.slice(-6))))?false:true}
+];
+const TY={"몇일":"며칠","웬지":"왠지","왠만":"웬만","희안":"희한","금새":"금세","설겆이":"설거지","어의없":"어이없","역활":"역할","일일히":"일일이","오랫만":"오랜만","곰곰히":"곰곰이","깨끗히":"깨끗이","틈틈히":"틈틈이","꼼꼼이":"꼼꼼히","번번히":"번번이","열심이":"열심히","바램":"바람","되서":"돼서","됬":"됐","할려":"하려","않됨":"안 됨","않되":"안 되","있슴":"있음","없슴":"없음","였슴":"였음","했슴":"했음","보여짐":"보임","쓰여짐":"쓰임","되어짐":"되어(이중피동)","컨텐츠":"콘텐츠","리더쉽":"리더십","파트너쉽":"파트너십","멤버쉽":"멤버십","레포트":"리포트","컨셉":"콘셉트","메세지":"메시지","매커니즘":"메커니즘","악세사리":"액세서리","앙케이트":"앙케트","쥬스":"주스","텔레비젼":"텔레비전","플랜카드":"플래카드","뱃지":"배지","로보트":"로봇","데이타":"데이터","메뉴얼":"매뉴얼","어떻해":"어떡해","구지":"굳이","할께":"할게","갈께":"갈게","볼께":"볼게","줄께":"줄게","뿐만아니라":"뿐만 아니라","것같":"것 같","할수있":"할 수 있","할수없":"할 수 없"};
+const RULES=BAN.map(b=>Object.assign({k:"ban"},b));
+RULES.push({k:"typo",cat:"맞춤법·표기",sev:"t",why:"표준 표기와 다릅니다",re:new RegExp(Object.keys(TY).join("|"),"g"),fix:m=>TY[m]},
+{k:"typo",cat:"띄어쓰기",sev:"t",why:"‘수’는 의존명사로 앞말과 띄어 쓰고 뒤 용언과도 띄어 씁니다",re:/[가-힣]\s?수(?:있|없)(?=[가-힣])/g,fix:m=>m.replace(/\s?수/," 수 ")},
+{k:"typo",cat:"띄어쓰기",sev:"t",why:"‘에 대한/대해/관한/따라/의해’ 등은 앞말과 띄어 씁니다",re:/[가-힣]에(?:대한|대해|관한|관해|의한|의해|비해|따라서?)(?![가-힣])/g,fix:m=>m.replace("에","에 ")},
+{k:"typo",cat:"자모 단독",sev:"t",why:"자음·모음만 쓰인 표현입니다 (ㅋㅋ, ㅠㅠ 등)",re:/[ㄱ-ㅎㅏ-ㅣ]+/g},
+{k:"typo",cat:"문장부호",sev:"t",why:"문장부호 앞 공백 또는 중복 부호입니다",re:/ +[,.](?=\s|$)|,{2,}|\.{2}(?!\.)|\.,|,\./g},
+{k:"typo",cat:"반복 어절",sev:"n",why:"같은 어절이 연속 반복되었습니다 (복사·붙여넣기 오류 가능)",re:/([가-힣]{2,})[ \t]+\1(?![가-힣])/g},
+{k:"typo",cat:"문체(참고)",sev:"n",why:"생활기록부는 ‘~함.’ ‘~음.’ 형태의 개조식 종결을 주로 사용합니다",re:/(?:습니다|입니다|합니다|했어요|해요|이에요|예요|네요)(?=[.\s]|$)/g},
+{k:"typo",cat:"마침표 누락(참고)",sev:"n",why:"종결 뒤 마침표 없이 다음 문장이 이어진 것으로 보입니다",re:/(?<=[가-힣])(?:했음|하였음|였음|있음|없음|보임|나타냄|드러냄|높임|함|됨)[ \t]+(?=[가-힣])/g});
+const pri=h=>h.r.k=="ban"?(h.sev=="e"?0:1):2;
+function squash(t){let c="",map=[];for(let i=0;i<t.length;i++){const ch=t[i];if(/\s/.test(ch)){let a=i-1;while(a>=0&&/\s/.test(t[a]))a--;let b=i+1;while(b<t.length&&/\s/.test(t[b]))b++;if(a>=0&&b<t.length&&/[가-힣]/.test(t[a])&&/[가-힣]/.test(t[b]))continue}c+=ch;map.push(i)}map.push(t.length);return{c,map}}
+function ctx(src,s,e){return{pre:src.slice(Math.max(0,s-40),s).split(/[.!?。\n]/).pop(),post:src.slice(e,e+40).split(/[.!?。\n]/)[0].replace(/^\s+/,"")}}
+function analyze(text,tab){
+ const H=[],SQ=squash(text);
+ for(const r of RULES){ if(r.tab&&r.tab!=tab)continue;
+  const src=r.sp?SQ.c:text; r.re.lastIndex=0; let m;
+  while((m=r.re.exec(src))){ if(!m[0]){r.re.lastIndex++;continue}
+   const s0=m.index,e0=m.index+m[0].length,s=r.sp?SQ.map[s0]:s0,e=r.sp?SQ.map[e0-1]+1:e0;
+   if(r.f&&!r.f(m))continue;
+   let sev=r.sev,why=r.why;
+   if(r.judge){const v=r.judge(m,ctx(src,s0,e0));if(v===false)continue;if(typeof v==="string")why=v;else if(v&&v.sev){sev=v.sev;why=v.why||why}}
+   H.push({s,e,t:text.slice(s,e),r,sev,why}); } }
+ H.sort((a,b)=>a.s-b.s||pri(a)-pri(b)||(b.e-b.s)-(a.e-a.s));
+ const out=[];let last=0; for(const h of H){ if(h.s>=last){out.push(h);last=h.e} }
+ for(const [o,c] of [["(",")"],["[","]"],["‘","’"],["“","”"]]){
+  const a=text.split(o).length-1,b=text.split(c).length-1;
+  if(a!=b) out.push({s:-1,e:-1,t:o+" "+c,sev:"t",why:"여는 "+o+" "+a+"개, 닫는 "+c+" "+b+"개로 짝이 맞지 않습니다",r:{k:"typo",cat:"괄호·따옴표 짝"}});
+ }
+ return out;
+}
+/* ---------- PDF 읽기 ---------- */
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+async function readPdf(file){
+ const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useWorkerFetch:false}).promise;
+ const pages=[];
+ for(let p=1;p<=doc.numPages;p++){const lines=[];pages.push(lines);
+  const tc=await (await doc.getPage(p)).getTextContent(); const rows=[];
+  for(const it of tc.items){ if(!it.str)continue; const y=it.transform[5],x=it.transform[4]; let r=rows.find(r=>Math.abs(r.y-y)<3); if(!r){r={y,a:[]};rows.push(r)} r.a.push({x,w:it.width,s:it.str}); }
+  rows.sort((a,b)=>b.y-a.y).forEach(r=>{ r.a.sort((a,b)=>a.x-b.x); let s="",px=null; for(const i of r.a){ if(px!==null&&i.x-px>2)s+=" "; s+=i.s; px=i.x+i.w } if(s.trim())lines.push(s.trim()) });
+  $("pb").style.width=(p/doc.numPages*100)+"%"; $("ps").textContent="텍스트 추출 중... "+p+" / "+doc.numPages+" 쪽";
+ }
+ return cleanPages(pages);
+}
+/* 페이지 머리글·바닥글(학교명·날짜·학적·쪽번호) 제거 */
+let REM=[];
+function cleanPages(pages){
+ REM=[];const ZONE=3,key=l=>l.replace(/\d+/g,"#").replace(/\s/g,"");
+ const PAT=l=>{const t=l.trim(),k=t.replace(/\s/g,"");if(t.length>45||/[.。]$/.test(t)&&!/^\d{4}[.\-\/]/.test(t)&&!/^\d{4}\.\d{1,2}\.\d{1,2}\.?$/.test(t))return false;
+  return /[가-힣]{2,12}(?:고등학교|학교)(?![가-힣])/.test(t)||/^(?:\d{4}\s*[.\-\/년]\s*\d{1,2}(?:\s*[.\-\/월]\s*\d{1,2})?\s*[.일]?)/.test(t)||/학적|학번|^\d+학년\d*반?\d*번?$|^\d+학년\d+반\d+번/.test(k)||/^[-–]?\d+[-–]?$/.test(k)||/^\d+\/\d+$/.test(k)||/^(?:page|쪽)\d*/i.test(k)||/^제?\d+쪽$/.test(k)}
+ const edge=(pg,i)=>i<ZONE||i>=pg.length-ZONE;
+ const cnt={};pages.forEach(pg=>{const seen=new Set();pg.forEach((l,i)=>{if(edge(pg,i)){const k=key(l);if(!seen.has(k)){seen.add(k);cnt[k]=(cnt[k]||0)+1}}})});
+ const need=Math.max(2,Math.ceil(pages.length*0.4)),out=[];
+ pages.forEach(pg=>{if(pg.length<=ZONE*2){pg.forEach(l=>out.push(l));return}
+  pg.forEach((l,i)=>{const nameLine=/성명\s*[:：]?\s*[가-힣]{2,4}/.test(l);
+   if(edge(pg,i)&&nameLine&&(PAT(l)||/학적|학번|고등학교|\d{4}/.test(l))){const nn=l.match(/성명\s*[:：]?\s*([가-힣]{2,4})/)[1];REM.push(l);out.push("성명 : "+nn+" 성별");return}
+   if(edge(pg,i)&&!nameLine&&(PAT(l)||(pages.length>=3&&cnt[key(l)]>=need&&l.length<60))){REM.push(l);return}
+   out.push(l)})});
+ return out;
+}
+const SECN=["","인적·학적사항","출결상황","수상경력","자격증 및 인증 취득사항","학교폭력 조치상황","창의적 체험활동상황","교과학습발달상황","독서활동상황","행동특성 및 종합의견"];
+const SECR=[null,/^\d?\.?인적[ㆍ·･]?학적/,/^\d?\.?출결상황/,/^\d?\.?수상경력/,/^\d?\.?자격증/,/^\d?\.?학교폭력/,/^\d?\.?창의적체험활동상황/,/^\d?\.?교과학습발달상황/,/^\d?\.?독서활동/,/^\d?\.?행동특성및종합의견/];
+const CHK={6:"창체 특기사항",7:"세부능력 및 특기사항만",9:"전체"};
+function segment(lines){
+ const mk=n=>({name:n,S:{auto:[],club:[],career:[],subj:[],beh:[]},sec:Array(10).fill(0)});
+ const HDR=/^(?:학년|영역|시간|특기사항|창의적체험활동영역|학기|과목|교과|세부능력및특기사항|개인별세부능력및특기사항|이수시간|활동내용|일자또는기간|장소또는주관기관명|누계시간|행동특성및종합의견)+$/;
+ const TBL=/단위수|원점수|석차등급|수강자수|성취도|과목평균|표준편차|이수단위/;
+ const R=[];let s=null,sec=0,cur=null,col=false;
+ for(const ln of lines){
+  const k=ln.replace(/\s/g,"");if(!k)continue;
+  const nm=ln.match(/성명\s*[:：]?\s*([가-힣]{2,4})(?![가-힣])/);
+  if(nm&&(k.startsWith("성명")||/성별|생년월일|주민/.test(ln))){const n=nm[1];
+   if(s&&!s.name)s.name=n;else if(!s||s.name!==n){s=mk(n);R.push(s);cur=null;col=false;sec=1;s.sec[1]++}
+   continue}
+  let hs=0;for(let i=1;i<=9;i++)if(SECR[i].test(k)){hs=i;break}
+  let rest=ln;
+  if(hs){sec=hs;cur=null;col=false;rest=hs==9?ln.replace(/^\d?\.?\s*행동특성\s*및\s*종합의견\s*/,""):"";if(hs==9)cur="beh"}
+  if(sec>0){if(!s){s=mk("");R.push(s)}s.sec[sec]++}
+  if(!s||!sec)continue;
+  if(sec===6){
+   let n=null;
+   if(/^\d?자율(?:[·･ㆍ]?자치)?활동/.test(k))n="auto";else if(/^\d?동아리활동/.test(k))n="club";else if(/^\d?진로활동/.test(k))n="career";else if(/^\d?봉사활동|^진로희망|^창의적체험활동상황/.test(k))n="x";
+   if(n){cur=n==="x"?null:n;rest=n==="x"?"":ln.replace(/^\d?\s*(자율\s?[·･ㆍ]?\s?(자치\s?)?활동|동아리\s?활동|진로\s?활동)\s*\d*\s*/,"")}
+   else if(hs)rest="";
+   if(cur&&rest&&!HDR.test(rest.replace(/\s/g,"")))s.S[cur].push(rest);
+  }else if(sec===7){
+   if(k.slice(0,18).includes("세부능력및특기사항")){col=true;rest=ln.replace(/^.*세부능력\s?및\s?특기사항\s*/,"")}
+   else if(col&&(TBL.test(k)||/^(?:학기교과|교과과목|영재|발명)/.test(k)))col=false;
+   if(col&&rest&&!hs&&!HDR.test(rest.replace(/\s/g,"")))s.S.subj.push(rest);
+  }else if(sec===9){
+   if(cur&&rest&&!HDR.test(rest.replace(/\s/g,"")))s.S.beh.push(rest);
+  }
+ }
+ return R.filter(x=>x.sec.some(v=>v>0));
+}
+/* ---------- 화면 ---------- */
+const SH={auto:"자율",club:"동아리",career:"진로",subj:"교과 세특",beh:"행동특성",etc:"그 외 영역"};
+const ALL=[...TABS,["etc","그 외 영역"]];let FB=false;const TB=()=>FB?ALL:TABS;
+let SD=[],SI=0,CUR="auto",ST={},HL={};
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function start(file){
+ $("err").style.display="none";
+ if(!file||!/pdf$/i.test(file.name)&&file.type!="application/pdf"){return fail("PDF 파일만 업로드할 수 있습니다.")}
+ $("prog").style.display="block";$("pb").style.width="0";
+ readPdf(file).then(lines=>{
+  const all=lines.join("\n"); if(all.replace(/\s/g,"").length<30)return fail("PDF에서 텍스트를 읽지 못했습니다. 스캔본(이미지) PDF는 지원하지 않습니다.");
+  const sg=segment(lines);let list,fb=!sg.length||sg.every(x=>!(x.sec[6]||x.sec[7]||x.sec[9]));FB=fb;
+  list=fb?[{name:"전체 텍스트",S:Object.fromEntries(ALL.map(([k])=>[k,k=="etc"?all:""]))}]:sg.map(x=>({name:x.name,sec:x.sec,S:Object.fromEntries(Object.entries(x.S).map(([k,v])=>[k,v.join("\n")]))}));
+  SD=list.map((x,i)=>({name:x.name||"학생 "+(i+1),sec:x.sec||null,d:Object.fromEntries(ALL.map(([k])=>{const t=x.S[k]||"";return [k,{t,h:analyze(t,k)}]}))}));
+  ST={};HL={};SI=0;CUR="auto";
+  const w=$("wn"); w.style.display=fb?"block":"none"; w.textContent=fb?"생활기록부 영역(1~9번) 제목을 인식하지 못해 전체 텍스트를 ‘그 외 영역’으로 불러와 점검했습니다. 영역별 구분이 되지 않았으니 결과를 참고용으로 보세요.":"";
+  $("land").style.display="none";$("res").style.display="block";$("re").style.display="";
+  updSum();drawMx();SD.length>1?setView("mx"):openDet(0,"auto");
+ }).catch(e=>fail("파일을 처리하는 중 오류가 발생했습니다: "+(e.message||e)));
+}
+function fail(m){$("prog").style.display="none";$("err").textContent=m;$("err").style.display="block"}
+const C=(si,k)=>{const h=SD[si].d[k].h;let e=0,w=0,t=0,f=0;h.forEach((x,i)=>{if(x.r.k=="ban")x.sev=="e"?e++:w++;else t++;if(ST[si+"|"+k+"|"+i]==1)f++});return{e,w,t,f,n:h.length}};
+function updSum(){
+ const a=[0,0,0,0];SD.forEach((_,si)=>TB().forEach(([k])=>{const c=C(si,k);a[0]+=c.e;a[1]+=c.w;a[2]+=c.t;a[3]+=c.f}));
+ a.forEach((v,i)=>$("s"+(i+1)).textContent=v.toLocaleString());$("s5").textContent=SD.length;
+ $("ss").innerHTML=SD.map((s,i)=>{const n=TB().reduce((q,[k])=>q+SD[i].d[k].h.length,0);return `<option value="${i}" ${i==SI?"selected":""}>${esc(s.name)} (${n}건)</option>`}).join("");
+}
+const chips=c=>(c.e?`<i class="chip e">오류 ${c.e}</i>`:"")+(c.w?`<i class="chip w">확인 ${c.w}</i>`:"")+(c.t?`<i class="chip t">오탈자 ${c.t}</i>`:"")+(c.f?`<i class="chip f">⚑ ${c.f}</i>`:"")||'<span class="ok">–</span>';
+function drawMx(){
+ let h='<table class="mx"><thead><tr><th>학생</th>'+TB().map(([k])=>`<th>${SH[k]}</th>`).join("")+'<th>합계</th></tr></thead><tbody>';
+ SD.forEach((s,si)=>{const T={e:0,w:0,t:0,f:0};
+  const cells=TB().map(([k])=>{const c=C(si,k);["e","w","t","f"].forEach(q=>T[q]+=c[q]);return `<td data-s="${si}" data-k="${k}">${chips(c)}</td>`}).join("");
+  h+=`<tr><td class="nm" data-s="${si}" data-k="auto">${esc(s.name)}</td>${cells}<td>${chips(T)}</td></tr>`});
+ let rc='<h3 style="margin:26px 0 8px;font-size:15px">📑 영역 구분 결과 <span class="hint">(점검 대상: 6·7·9번만, 나머지는 제외)</span></h3>';
+ if(FB)rc+='<div class="warn" style="display:block">생활기록부 영역 제목(1~9번)을 인식하지 못해 구분하지 못했습니다. 전체 텍스트를 점검했습니다.</div>';
+ else{rc+='<table class="mx"><thead><tr><th>학생</th>'+SECN.slice(1).map((n,i)=>`<th${CHK[i+1]?' style="background:var(--tbg);color:var(--t)"':""}>${i+1}. ${n}<br><small>${CHK[i+1]?"✔ 점검 ("+CHK[i+1]+")":"제외"}</small></th>`).join("")+"</tr></thead><tbody>";
+  SD.forEach(sd=>{rc+=`<tr><td class="nm">${esc(sd.name)}</td>`+[1,2,3,4,5,6,7,8,9].map(i=>{const n=sd.sec?sd.sec[i]:0;return CHK[i]?(n?`<td>✔ ${n}줄</td>`:`<td><i class="chip w">⚠ 미인식</i></td>`):`<td class="ok">${n?n+"줄 · 제외":"–"}</td>`}).join("")+"</tr>"});
+  rc+="</tbody></table>"}
+ $("mxw").innerHTML=h+"</tbody></table><p class=\"hint\" style=\"margin-top:10px\">칸을 클릭하면 해당 학생·영역의 상세 점검 화면으로 이동합니다.</p>"+rc+(REM.length?`<p class="hint" style="margin-top:12px">📄 페이지 머리글·바닥글(학교명·날짜·학적·쪽번호 등) ${REM.length}줄을 점검에서 제외하고 페이지가 넘어가는 내용을 이어서 점검했습니다. 제외된 예: ${[...new Set(REM)].slice(0,4).map(x=>"‘"+esc(x.slice(0,25))+"’").join(", ")}</p>`:"");
+}
+function setView(v){
+ $("mxw").style.display=v=="mx"?"block":"none";$("det").style.display=v=="mx"?"none":"block";$("sw").style.display=v=="mx"?"none":"inline-flex";
+ $("vm").textContent=v=="mx"?"🔍 상세 점검 보기":"📊 학생별 요약표";$("vm").dataset.v=v;
+ if(v=="mx")drawMx();$("hb").style.display="none";
+}
+function openDet(si,k){SI=si;CUR=k||CUR;updSum();setView("dt");drawTabs();render()}
+function drawTabs(){
+ $("tabs").innerHTML=TB().map(([k,n])=>{const c=C(SI,k);return `<button class="tab ${k==CUR?"a":""}" data-k="${k}">${n}<em class="${c.n?"has":""}">${c.n}</em></button>`}).join("");
+ $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{CUR=b.dataset.k;drawTabs();render()});
+}
+function render(){
+ const sk=SI+"|"+CUR,{t,h}=SD[SI].d[CUR],fb=$("fb").checked,ft=$("ft").checked,fw=$("fw").checked,fq=$("fq").checked;
+ const ps=[...document.querySelectorAll(".pane")].map(p=>p.scrollTop),L=[];
+ h.forEach((x,i)=>{const s=ST[sk+"|"+i]||0;if((x.r.k=="ban"?fb:ft)&&(fw||x.sev=="e"||x.sev=="t")&&(!fq||s==1))L.push({x,i,s})});
+ if(!t.trim()){$("txt").innerHTML='<div class="empty">이 PDF에서 해당 영역의 내용을 찾지 못했습니다.</div>';$("lst").innerHTML="";$("lh").textContent="점검 결과";return}
+ const hl=HL[sk]||[],arr=L.filter(o=>o.x.s>=0),pts=new Set([0,t.length]);
+ arr.forEach(o=>{pts.add(o.x.s);pts.add(o.x.e)});hl.forEach(r=>{pts.add(r[0]);pts.add(r[1])});
+ const P=[...pts].sort((a,b)=>a-b);let out="";
+ for(let j=0;j<P.length-1;j++){const a=P[j],b=P[j+1],tx=esc(t.slice(a,b));
+  const o=arr.find(o=>o.x.s<=a&&a<o.x.e),m=hl.some(r=>r[0]<=a&&a<r[1]);
+  if(o)out+=`<mark class="${o.x.sev}${o.s==1?" fg":o.s==2?" dn":""}${m?" hl":""}" data-i="${o.i}">${tx}</mark>`;
+  else if(m)out+=`<span class="hl" data-p="${a}" title="클릭하면 형광펜 해제">${tx}</span>`;
+  else out+=tx}
+ $("txt").innerHTML=out;
+ $("lh").textContent="점검 결과 · "+L.length+"건";
+ const lb={e:"오류",w:"확인 필요",t:"오탈자",n:"참고"};
+ $("lst").innerHTML=L.length?L.map(({x,i,s})=>{const fx=x.r.fix?x.r.fix(x.t):"";return `<div class="it ${s==1?"fg":s==2?"dn":""}" data-i="${i}"><span class="tg ${x.sev}">${lb[x.sev]}</span><b style="font-size:13px">${x.r.cat}</b><div style="margin-top:4px"><q>${esc(x.t)}</q>${fx?` <span class="fx">→ ${esc(fx)}</span>`:""}</div>${x.s>=0?`<div class="cx">…${esc(t.slice(Math.max(0,x.s-18),x.s))}<b>${esc(x.t)}</b>${esc(t.slice(x.e,x.e+18))}…</div>`:""}<p>${esc(x.why)}</p><div class="sbs"><button class="sb ${s==1?"on":""}" data-a="1">⚑ 수정 필요</button><button class="sb d ${s==2?"on":""}" data-a="2">✓ 확인 완료</button></div></div>`}).join(""):'<div class="empty">🎉 표시된 항목이 없습니다.</div>';
+ $("lst").querySelectorAll(".it").forEach(e=>{
+  e.onclick=()=>{const ms=$("txt").querySelectorAll('mark[data-i="'+e.dataset.i+'"]');if(!ms.length)return;ms[0].scrollIntoView({block:"center",behavior:"smooth"});ms.forEach(m=>m.classList.add("fl"));setTimeout(()=>ms.forEach(m=>m.classList.remove("fl")),1500)};
+  e.querySelectorAll(".sb").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const k=sk+"|"+e.dataset.i,a=+b.dataset.a;if(ST[k]==a)delete ST[k];else ST[k]=a;updSum();drawTabs();render()});
+ });
+ $("txt").querySelectorAll("mark").forEach(m=>m.onclick=()=>{if(!getSelection().isCollapsed)return;const e=$("lst").querySelector('.it[data-i="'+m.dataset.i+'"]');if(!e)return;e.scrollIntoView({block:"center",behavior:"smooth"});e.style.outline="3px solid var(--pri)";setTimeout(()=>e.style.outline="",1500)});
+ document.querySelectorAll(".pane").forEach((p,i)=>p.scrollTop=ps[i]||0);
+}
+["fb","ft","fw","fq"].forEach(i=>$(i).onchange=render);
+/* 형광펜 */
+const off=(n,o)=>{const r=document.createRange();r.selectNodeContents($("txt"));r.setEnd(n,o);return r.toString().length};
+$("txt").addEventListener("mouseup",()=>setTimeout(()=>{
+ const s=getSelection();if(!s.rangeCount||s.isCollapsed||!$("txt").contains(s.anchorNode)||!$("txt").contains(s.focusNode)){$("hb").style.display="none";return}
+ const r=s.getRangeAt(0).getBoundingClientRect(),b=$("hb");b.style.display="block";b.style.left=Math.min(r.right,innerWidth-130)+"px";b.style.top=Math.max(8,r.top-44)+"px";
+},0));
+$("hb").onmousedown=e=>e.preventDefault();
+$("hb").onclick=()=>{
+ const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0);let a=off(r.startContainer,r.startOffset),b=off(r.endContainer,r.endOffset);if(a>b)[a,b]=[b,a];
+ const sk=SI+"|"+CUR,v=(HL[sk]||[]).concat([[a,b]]).sort((x,y)=>x[0]-y[0]),m=[];
+ v.forEach(r=>{const l=m[m.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else m.push([r[0],r[1]])});
+ HL[sk]=m;s.removeAllRanges();$("hb").style.display="none";render();
+};
+$("txt").addEventListener("click",e=>{const el=e.target.closest("span.hl");if(!el||!getSelection().isCollapsed)return;const sk=SI+"|"+CUR,p=+el.dataset.p;HL[sk]=(HL[sk]||[]).filter(r=>!(r[0]<=p&&p<r[1]));render()});
+$("cl").onclick=()=>{HL[SI+"|"+CUR]=[];render()};
+/* 이동 */
+$("vm").onclick=()=>{$("vm").dataset.v=="mx"?openDet(SI,CUR):setView("mx")};
+$("ss").onchange=e=>{SI=+e.target.value;drawTabs();render()};
+$("pv").onclick=()=>{SI=(SI+SD.length-1)%SD.length;updSum();drawTabs();render()};
+$("nx").onclick=()=>{SI=(SI+1)%SD.length;updSum();drawTabs();render()};
+$("mxw").addEventListener("click",e=>{const td=e.target.closest("td[data-s]");if(td)openDet(+td.dataset.s,td.dataset.k)});
+$("pick").onclick=()=>$("fi").click();$("fi").onchange=e=>start(e.target.files[0]);
+$("re").onclick=()=>{$("res").style.display="none";$("land").style.display="block";$("re").style.display="none";$("prog").style.display="none";$("fi").value=""};
+const d=$("drop");
+["dragenter","dragover"].forEach(v=>d.addEventListener(v,e=>{e.preventDefault();d.classList.add("on")}));
+["dragleave","drop"].forEach(v=>d.addEventListener(v,e=>{e.preventDefault();d.classList.remove("on")}));
+d.addEventListener("drop",e=>start(e.dataTransfer.files[0]));
+</script></body></html>
